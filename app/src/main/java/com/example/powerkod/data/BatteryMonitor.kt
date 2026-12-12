@@ -247,9 +247,9 @@ class BatteryMonitor(private val context: Context) {
                     slowReason = "Connected to a PC USB port. Speed is limited to ~2.5W - 4.5W."
                     category = ChargingSpeedCategory.SLOW
                 }
-                powerWatts >= 33.0f || absCurrentmA >= 5000 -> {
-                    cName = "Ultra Fast / Laptop PD Charger"
-                    cDetails = String.format(Locale.US, "%.1f W High Wattage Output", powerWatts)
+                powerWatts >= 30.0f || absCurrentmA >= 6500 -> {
+                    cName = "90W / 120W Ultra Fast PD Charger"
+                    cDetails = String.format(Locale.US, "%.1f W Cell Rate (%d mA)", powerWatts, absCurrentmA)
                     category = ChargingSpeedCategory.SUPER_FAST
                 }
                 powerWatts >= 20.0f || absCurrentmA >= 3500 -> {
