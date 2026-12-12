@@ -12,6 +12,16 @@ When plugged into any AC adapter, PC USB port, or wireless pad, **POWERKOD** ins
 
 ---
 
+## 📱 Screenshots
+
+<p align="center">
+  <img src="screenshots/FAST%20CHarging.jpeg" width="45%" alt="Fast Charging Screen"/>
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="screenshots/THREAT.jpeg" width="45%" alt="Security Threat Alert Screen"/>
+</p>
+
+---
+
 ## ✨ Key Features
 
 ### 🌀 1. 3D Gyroscope Motion & Levitation Core
@@ -72,31 +82,12 @@ When plugged into any AC adapter, PC USB port, or wireless pad, **POWERKOD** ins
 ### Build Commands
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/powerkod.git
+git clone https://github.com/Hajoshkod/powerkod.git
 cd powerkod
 
 # Build Debug APK
 ./gradlew assembleDebug
 ```
-
----
-
-## 📤 Publishing to GitHub Guide
-
-1. Open Terminal or Command Prompt in the project folder.
-2. Initialize Git:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit of POWERKOD Android app"
-   ```
-3. Create a new repository on [GitHub](https://github.com/new) named **`powerkod`**.
-4. Link local repo to GitHub and push:
-   ```bash
-   git remote add origin https://github.com/YOUR_USERNAME/powerkod.git
-   git branch -M main
-   git push -u origin main
-   ```
 
 ---
 
