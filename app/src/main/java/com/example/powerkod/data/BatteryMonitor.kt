@@ -30,6 +30,7 @@ class BatteryMonitor(private val context: Context) {
     private val audioFeedbackManager = AudioFeedbackManager(context)
     private val maliciousCableDetector = MaliciousCableDetector(context)
     private val publicUsbSecurityChecker = PublicUsbSecurityChecker(context)
+    private val realChargerTelemetry = RealChargerTelemetry()
 
     // Session tracking variables
     private var sessionStartTime: Long = 0L
@@ -135,6 +136,8 @@ class BatteryMonitor(private val context: Context) {
             0f
         }
 
+        val telemetry = realChargerTelemetry.computeRealTelemetry(voltageV, currentmA)
+
         // Battery Capacity & Health Estimator
         val designCap = 4500
         val healthPct = if (healthCode == BatteryManager.BATTERY_HEALTH_GOOD) 96 else 88
@@ -145,7 +148,7 @@ class BatteryMonitor(private val context: Context) {
         if (isCharging && !wasCharging) {
             sessionStartTime = System.currentTimeMillis()
             sessionStartLevel = level
-            sessionPeakWatts = powerWatts
+            sessionPeakWatts = telemetry.realChargerPowerWatts
             hasWarnedOverheat = false
             hasWarnedMaliciousCable = false
             hasWarnedPublicUsb = false
@@ -153,7 +156,7 @@ class BatteryMonitor(private val context: Context) {
             // Audio & Voice Feedback
             audioFeedbackManager.playConnectionSound(
                 chargerName = if (pluggedType == PluggedType.USB) "USB Port" else "Fast Charger",
-                powerWatts = powerWatts
+                powerWatts = telemetry.realChargerPowerWatts
             )
         } else if (!isCharging && wasCharging) {
             sessionStartTime = 0L
@@ -172,7 +175,7 @@ class BatteryMonitor(private val context: Context) {
         } else 0
 
         if (isCharging) {
-            sessionPeakWatts = max(sessionPeakWatts, powerWatts)
+            sessionPeakWatts = max(sessionPeakWatts, telemetry.realChargerPowerWatts)
         }
 
         // Malicious O.M.G / USB Ninja Cable Check
@@ -227,14 +230,16 @@ class BatteryMonitor(private val context: Context) {
         var cName = "Not Connected"
         var cDetails = "Disconnected from power"
 
+        val effectiveWatts = telemetry.realChargerPowerWatts
+
         if (isCharging) {
             when {
                 pluggedType == PluggedType.WIRELESS -> {
                     cName = "Qi Wireless Charging Pad"
-                    cDetails = String.format(Locale.US, "%.1f W Wireless Charge", powerWatts)
-                    if (powerWatts < 5.0f) {
+                    cDetails = String.format(Locale.US, "%.1f W Wireless Charge", effectiveWatts)
+                    if (effectiveWatts < 5.0f) {
                         isSlow = true
-                        slowReason = "Wireless charging output is low (${String.format(Locale.US, "%.1f", powerWatts)}W)."
+                        slowReason = "Wireless charging output is low (${String.format(Locale.US, "%.1f", effectiveWatts)}W)."
                         category = ChargingSpeedCategory.SLOW
                     } else {
                         category = ChargingSpeedCategory.NORMAL
@@ -242,36 +247,36 @@ class BatteryMonitor(private val context: Context) {
                 }
                 pluggedType == PluggedType.USB -> {
                     cName = "Standard PC USB Port"
-                    cDetails = String.format(Locale.US, "%.1f W USB Output (~500mA)", powerWatts)
+                    cDetails = String.format(Locale.US, "%.1f W USB Output (~500mA)", effectiveWatts)
                     isSlow = true
                     slowReason = "Connected to a PC USB port. Speed is limited to ~2.5W - 4.5W."
                     category = ChargingSpeedCategory.SLOW
                 }
-                powerWatts >= 30.0f || absCurrentmA >= 6500 -> {
+                effectiveWatts >= 30.0f || absCurrentmA >= 6500 -> {
                     cName = "90W / 120W Ultra Fast PD Charger"
-                    cDetails = String.format(Locale.US, "%.1f W Cell Rate (%d mA)", powerWatts, absCurrentmA)
+                    cDetails = String.format(Locale.US, "%.1f W Input (VBUS: %.1fV)", effectiveWatts, telemetry.realChargerVoltageV)
                     category = ChargingSpeedCategory.SUPER_FAST
                 }
-                powerWatts >= 20.0f || absCurrentmA >= 3500 -> {
+                effectiveWatts >= 20.0f || absCurrentmA >= 3500 -> {
                     cName = "Super Fast Charger (25W - 30W PD)"
-                    cDetails = String.format(Locale.US, "%.1f W High-Speed PD Adapter", powerWatts)
+                    cDetails = String.format(Locale.US, "%.1f W High-Speed PD Adapter", effectiveWatts)
                     category = ChargingSpeedCategory.SUPER_FAST
                 }
-                powerWatts >= 12.0f || absCurrentmA >= 2000 -> {
+                effectiveWatts >= 12.0f || absCurrentmA >= 2000 -> {
                     cName = "Fast Charger (15W - 18W QC/PD)"
-                    cDetails = String.format(Locale.US, "%.1f W Fast Charging Adapter", powerWatts)
+                    cDetails = String.format(Locale.US, "%.1f W Fast Charging Adapter", effectiveWatts)
                     category = ChargingSpeedCategory.FAST
                 }
-                powerWatts >= 5.5f || absCurrentmA >= 1000 -> {
+                effectiveWatts >= 5.5f || absCurrentmA >= 1000 -> {
                     cName = "Standard 5W - 10W Wall Adapter"
-                    cDetails = String.format(Locale.US, "%.1f W Standard Wall Charger", powerWatts)
+                    cDetails = String.format(Locale.US, "%.1f W Standard Wall Charger", effectiveWatts)
                     category = ChargingSpeedCategory.NORMAL
                 }
                 else -> {
                     cName = "Slow / Low Output Charger"
-                    cDetails = String.format(Locale.US, "%.1f W Low Power Output (%d mA)", powerWatts, absCurrentmA)
+                    cDetails = String.format(Locale.US, "%.1f W Low Power Output (%d mA)", effectiveWatts, absCurrentmA)
                     isSlow = true
-                    slowReason = "Low charging power (${String.format(Locale.US, "%.1f", powerWatts)}W / ${absCurrentmA}mA)."
+                    slowReason = "Low charging power (${String.format(Locale.US, "%.1f", effectiveWatts)}W / ${absCurrentmA}mA)."
                     category = ChargingSpeedCategory.SLOW
                 }
             }
@@ -307,7 +312,11 @@ class BatteryMonitor(private val context: Context) {
             isPublicUsbRisk = publicUsbCheck.isPublicOrPcUsb,
             isAdbRisk = publicUsbCheck.isAdbEnabled,
             publicUsbRiskTitle = publicUsbCheck.riskTitle,
-            publicUsbRiskDetails = publicUsbCheck.riskDetails
+            publicUsbRiskDetails = publicUsbCheck.riskDetails,
+            realChargerPowerWatts = if (isCharging) telemetry.realChargerPowerWatts else 0f,
+            realChargerVoltageV = if (isCharging) telemetry.realChargerVoltageV else voltageV,
+            realChargerCurrentA = if (isCharging) telemetry.realChargerCurrentA else (absCurrentmA / 1000f),
+            isChargePumpActive = telemetry.isChargePumpActive
         )
     }
 }

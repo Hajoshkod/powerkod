@@ -127,20 +127,23 @@ private fun CircularOrbitalMetrics(
     glassBorder: Color,
     overheatRed: Color
 ) {
+    val displayPowerWatts = if (batteryInfo.realChargerPowerWatts > 0f) batteryInfo.realChargerPowerWatts else batteryInfo.powerWatts
+    val displayVoltageV = if (batteryInfo.realChargerVoltageV > 0f) batteryInfo.realChargerVoltageV else batteryInfo.voltageV
+
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
-            CircularGaugeItem("Power", if (batteryInfo.powerWatts > 0) String.format(Locale.US, "%.1f", batteryInfo.powerWatts) else "0.0", "W", (batteryInfo.powerWatts / 30f).coerceIn(0.1f, 1f), primaryColor, glassFill, glassBorder)
-            CircularGaugeItem("Current", "${kotlin.math.abs(batteryInfo.currentmA)}", "mA", (kotlin.math.abs(batteryInfo.currentmA) / 3500f).coerceIn(0.1f, 1f), Color.White, glassFill, glassBorder)
+            CircularGaugeItem("Power", if (displayPowerWatts > 0) String.format(Locale.US, "%.1f", displayPowerWatts) else "0.0", "W", (displayPowerWatts / 90f).coerceIn(0.1f, 1f), primaryColor, glassFill, glassBorder)
+            CircularGaugeItem("Current", "${kotlin.math.abs(batteryInfo.currentmA)}", "mA", (kotlin.math.abs(batteryInfo.currentmA) / 8000f).coerceIn(0.1f, 1f), Color.White, glassFill, glassBorder)
         }
         Spacer(modifier = Modifier.height(4.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
-            CircularGaugeItem("Voltage", String.format(Locale.US, "%.2f", batteryInfo.voltageV), "V", (batteryInfo.voltageV / 5f).coerceIn(0.2f, 1f), Color.White, glassFill, glassBorder)
+            CircularGaugeItem("Voltage", String.format(Locale.US, "%.2f", displayVoltageV), "V", (displayVoltageV / 12f).coerceIn(0.2f, 1f), Color.White, glassFill, glassBorder)
             CircularGaugeItem("Temp", String.format(Locale.US, "%.1f", batteryInfo.temperatureC), "°C", (batteryInfo.temperatureC / 50f).coerceIn(0.1f, 1f), if (batteryInfo.temperatureC > 40) overheatRed else Color.White, glassFill, glassBorder)
         }
     }
@@ -218,6 +221,9 @@ private fun CyberBarsMetrics(
     glassBorder: Color,
     overheatRed: Color
 ) {
+    val displayPowerWatts = if (batteryInfo.realChargerPowerWatts > 0f) batteryInfo.realChargerPowerWatts else batteryInfo.powerWatts
+    val displayVoltageV = if (batteryInfo.realChargerVoltageV > 0f) batteryInfo.realChargerVoltageV else batteryInfo.voltageV
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -227,9 +233,9 @@ private fun CyberBarsMetrics(
             .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        CyberBarRow("POWER", if (batteryInfo.powerWatts > 0) String.format(Locale.US, "%.1f W", batteryInfo.powerWatts) else "0.0 W", (batteryInfo.powerWatts / 30f).coerceIn(0.05f, 1f), primaryColor)
-        CyberBarRow("CURRENT", "${kotlin.math.abs(batteryInfo.currentmA)} mA", (kotlin.math.abs(batteryInfo.currentmA) / 3500f).coerceIn(0.05f, 1f), Color.White)
-        CyberBarRow("VOLTAGE", String.format(Locale.US, "%.2f V", batteryInfo.voltageV), (batteryInfo.voltageV / 5f).coerceIn(0.1f, 1f), Color.White)
+        CyberBarRow("POWER", if (displayPowerWatts > 0) String.format(Locale.US, "%.1f W", displayPowerWatts) else "0.0 W", (displayPowerWatts / 90f).coerceIn(0.05f, 1f), primaryColor)
+        CyberBarRow("CURRENT", "${kotlin.math.abs(batteryInfo.currentmA)} mA", (kotlin.math.abs(batteryInfo.currentmA) / 8000f).coerceIn(0.05f, 1f), Color.White)
+        CyberBarRow("VOLTAGE", String.format(Locale.US, "%.2f V", displayVoltageV), (displayVoltageV / 12f).coerceIn(0.1f, 1f), Color.White)
         CyberBarRow("TEMP", String.format(Locale.US, "%.1f °C", batteryInfo.temperatureC), (batteryInfo.temperatureC / 50f).coerceIn(0.1f, 1f), if (batteryInfo.temperatureC > 40) overheatRed else secondaryColor)
     }
 }
@@ -291,13 +297,16 @@ private fun HologramDotsMetrics(
     glassBorder: Color,
     overheatRed: Color
 ) {
+    val displayPowerWatts = if (batteryInfo.realChargerPowerWatts > 0f) batteryInfo.realChargerPowerWatts else batteryInfo.powerWatts
+    val displayVoltageV = if (batteryInfo.realChargerVoltageV > 0f) batteryInfo.realChargerVoltageV else batteryInfo.voltageV
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
-        HologramDotRing("PWR", if (batteryInfo.powerWatts > 0) String.format(Locale.US, "%.1f", batteryInfo.powerWatts) else "0.0", "W", (batteryInfo.powerWatts / 30f).coerceIn(0.1f, 1f), primaryColor, glassFill, glassBorder)
-        HologramDotRing("CUR", "${kotlin.math.abs(batteryInfo.currentmA)}", "mA", (kotlin.math.abs(batteryInfo.currentmA) / 3500f).coerceIn(0.1f, 1f), Color.White, glassFill, glassBorder)
-        HologramDotRing("VOLT", String.format(Locale.US, "%.2f", batteryInfo.voltageV), "V", (batteryInfo.voltageV / 5f).coerceIn(0.2f, 1f), Color.White, glassFill, glassBorder)
+        HologramDotRing("PWR", if (displayPowerWatts > 0) String.format(Locale.US, "%.1f", displayPowerWatts) else "0.0", "W", (displayPowerWatts / 90f).coerceIn(0.1f, 1f), primaryColor, glassFill, glassBorder)
+        HologramDotRing("CUR", "${kotlin.math.abs(batteryInfo.currentmA)}", "mA", (kotlin.math.abs(batteryInfo.currentmA) / 8000f).coerceIn(0.1f, 1f), Color.White, glassFill, glassBorder)
+        HologramDotRing("VOLT", String.format(Locale.US, "%.2f", displayVoltageV), "V", (displayVoltageV / 12f).coerceIn(0.2f, 1f), Color.White, glassFill, glassBorder)
         HologramDotRing("TEMP", String.format(Locale.US, "%.1f", batteryInfo.temperatureC), "°C", (batteryInfo.temperatureC / 50f).coerceIn(0.1f, 1f), if (batteryInfo.temperatureC > 40) overheatRed else secondaryColor, glassFill, glassBorder)
     }
 }
@@ -378,16 +387,19 @@ private fun LinearCapsulesMetrics(
     glassBorder: Color,
     overheatRed: Color
 ) {
+    val displayPowerWatts = if (batteryInfo.realChargerPowerWatts > 0f) batteryInfo.realChargerPowerWatts else batteryInfo.powerWatts
+    val displayVoltageV = if (batteryInfo.realChargerVoltageV > 0f) batteryInfo.realChargerVoltageV else batteryInfo.voltageV
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            LinearPillItem("POWER", if (batteryInfo.powerWatts > 0) String.format(Locale.US, "%.1f W", batteryInfo.powerWatts) else "0.0 W", primaryColor, glassFill, glassBorder, Modifier.weight(1f))
+            LinearPillItem("POWER", if (displayPowerWatts > 0) String.format(Locale.US, "%.1f W", displayPowerWatts) else "0.0 W", primaryColor, glassFill, glassBorder, Modifier.weight(1f))
             LinearPillItem("CURRENT", "${kotlin.math.abs(batteryInfo.currentmA)} mA", Color.White, glassFill, glassBorder, Modifier.weight(1f))
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            LinearPillItem("VOLTAGE", String.format(Locale.US, "%.2f V", batteryInfo.voltageV), Color.White, glassFill, glassBorder, Modifier.weight(1f))
+            LinearPillItem("VOLTAGE", String.format(Locale.US, "%.2f V", displayVoltageV), Color.White, glassFill, glassBorder, Modifier.weight(1f))
             LinearPillItem("TEMP", String.format(Locale.US, "%.1f °C", batteryInfo.temperatureC), if (batteryInfo.temperatureC > 40) overheatRed else secondaryColor, glassFill, glassBorder, Modifier.weight(1f))
         }
     }
@@ -442,20 +454,23 @@ private fun TachometerMatrixMetrics(
     glassBorder: Color,
     overheatRed: Color
 ) {
+    val displayPowerWatts = if (batteryInfo.realChargerPowerWatts > 0f) batteryInfo.realChargerPowerWatts else batteryInfo.powerWatts
+    val displayVoltageV = if (batteryInfo.realChargerVoltageV > 0f) batteryInfo.realChargerVoltageV else batteryInfo.voltageV
+
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
-            TachometerGaugeItem("POWER", if (batteryInfo.powerWatts > 0) String.format(Locale.US, "%.1f", batteryInfo.powerWatts) else "0.0", "W", (batteryInfo.powerWatts / 30f).coerceIn(0.1f, 1f), primaryColor, glassFill, glassBorder)
-            TachometerGaugeItem("CURRENT", "${kotlin.math.abs(batteryInfo.currentmA)}", "mA", (kotlin.math.abs(batteryInfo.currentmA) / 3500f).coerceIn(0.1f, 1f), Color.White, glassFill, glassBorder)
+            TachometerGaugeItem("POWER", if (displayPowerWatts > 0) String.format(Locale.US, "%.1f", displayPowerWatts) else "0.0", "W", (displayPowerWatts / 90f).coerceIn(0.1f, 1f), primaryColor, glassFill, glassBorder)
+            TachometerGaugeItem("CURRENT", "${kotlin.math.abs(batteryInfo.currentmA)}", "mA", (kotlin.math.abs(batteryInfo.currentmA) / 8000f).coerceIn(0.1f, 1f), Color.White, glassFill, glassBorder)
         }
         Spacer(modifier = Modifier.height(4.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
-            TachometerGaugeItem("VOLTAGE", String.format(Locale.US, "%.2f", batteryInfo.voltageV), "V", (batteryInfo.voltageV / 5f).coerceIn(0.2f, 1f), Color.White, glassFill, glassBorder)
+            TachometerGaugeItem("VOLTAGE", String.format(Locale.US, "%.2f", displayVoltageV), "V", (displayVoltageV / 12f).coerceIn(0.2f, 1f), Color.White, glassFill, glassBorder)
             TachometerGaugeItem("TEMP", String.format(Locale.US, "%.1f", batteryInfo.temperatureC), "°C", (batteryInfo.temperatureC / 50f).coerceIn(0.1f, 1f), if (batteryInfo.temperatureC > 40) overheatRed else secondaryColor, glassFill, glassBorder)
         }
     }

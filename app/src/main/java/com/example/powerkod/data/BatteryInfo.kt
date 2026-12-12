@@ -45,5 +45,9 @@ data class BatteryInfo(
     val isPublicUsbRisk: Boolean = false,
     val isAdbRisk: Boolean = false,
     val publicUsbRiskTitle: String = "",
-    val publicUsbRiskDetails: String = ""
+    val publicUsbRiskDetails: String = "",
+    val realChargerPowerWatts: Float = 0f,
+    val realChargerVoltageV: Float = 0f,
+    val realChargerCurrentA: Float = 0f,
+    val isChargePumpActive: Boolean = false
 )
